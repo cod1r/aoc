@@ -1,8 +1,8 @@
 def main() raises:
     var file_handle = open("./day2.input", mode="r")
     var chars = file_handle.read().strip().as_bytes()
-    var roygbv: List = ['r', 'o', 'y', 'g', 'b', 'v']
-    var prev_color = 'r'
+    var roygbv: List = ["r", "o", "y", "g", "b", "v"]
+    var prev_color = "r"
     var dist = 0
     for char_byte in chars:
         var char = chr(Int(char_byte))
@@ -19,15 +19,17 @@ def main() raises:
         var char = chr(Int(char_byte))
         counts.setdefault(char, 0) += 1
     var dist2 = 0
-    var prev_color2 = 'r'
+    var prev_color2 = "r"
     for _ in range(len(chars)):
         var prev_index = roygbv.index(prev_color2)
-        var next = Tuple[String, Int]('', 0)
+        var next = Tuple[String, Int]("", 0)
         for c in counts.keys():
             if counts[c] > 0:
                 var idx_of_next_chr = roygbv.index(c)
                 if prev_index > idx_of_next_chr or prev_index < idx_of_next_chr:
-                    var dist = (len(roygbv) + idx_of_next_chr - prev_index) % len(roygbv)
+                    var dist = (
+                        len(roygbv) + idx_of_next_chr - prev_index
+                    ) % len(roygbv)
                     if dist > next[1]:
                         next = Tuple[String, Int](c, dist)
                 else:
