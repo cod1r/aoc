@@ -55,27 +55,29 @@ def main() raises:
             if c != UInt8(ord("?")):
                 characters.append(chr(Int(c)))
         var instruction = search(characters, String(line))
-        # print(instruction)
         min_total_instruction += instruction.byte_length()
     print(min_total_instruction)
     var complete_barcode = "".join(lines)
     complete_barcode += "?" * complete_barcode.byte_length()
-    # print(complete_barcode)
     var actual_length = complete_barcode.byte_length() / 2
     for window in range(1, actual_length):
         var window_values = String()
         for b in complete_barcode.as_bytes()[:window]:
             window_values.append(Codepoint(b))
         var doesnt_work = False
+        var window_values_bytes = window_values.as_bytes()
+        var complete_barcode_bytes = complete_barcode.as_bytes()
         for check_idx in range(window, complete_barcode.byte_length()):
-            if window_values.as_bytes()[(check_idx) % window] == UInt8(ord("?")):
-                window_values.as_bytes()[check_idx % window] = complete_barcode.as_bytes()[check_idx]
-            elif window_values.as_bytes()[check_idx % window] != complete_barcode.as_bytes()[check_idx] and complete_barcode.as_bytes()[check_idx] != UInt8(ord("?")):
-                    var window_value = window_values.as_bytes()[check_idx % window]
-                    var barcode_value = complete_barcode.as_bytes()[check_idx]
-                    # print(window, check_idx, List(map[lambda (ui8: UInt8) -> String: chr(Int(ui8))](window_values.as_bytes())), chr(Int(window_value)), chr(Int(barcode_value)))
-                    doesnt_work = True
-                    break
+            var window_idx = check_idx % window
+            if window_values_bytes[window_idx] == UInt8(ord("?")):
+                window_values_bytes[window_idx] = complete_barcode_bytes[
+                    check_idx
+                ]
+            elif window_values_bytes[window_idx] != complete_barcode_bytes[
+                check_idx
+            ] and complete_barcode_bytes[check_idx] != UInt8(ord("?")):
+                doesnt_work = True
+                break
         if not doesnt_work:
             print(window)
             break
