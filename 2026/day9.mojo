@@ -475,7 +475,7 @@ def place_obvious(mut grid: List[List[String]], ref directions: Dict[String, Set
             place_obvious(grid, directions, new[0], new[1], changed, visited)
 
 def main() raises:
-    var input = open("./day9.output.txt", mode="r").read().splitlines()
+    var input = open("./day9.input", mode="r").read().splitlines()
     var grid = List[List[String]]()
     for s in input:
         var split = s.split("")
@@ -560,54 +560,47 @@ def main() raises:
                         return True
         return False
     def get_guarantees() raises {ref grid, ref directions, ref num_traces, ref check_if_any_zero}:
-        var possible: Dict[Tuple[Int, Int], Set[String]] = {}
-        for r in range(len(grid)):
-            for c in range(len(grid[r])):
-                if grid[r][c] == ".":
-                    var traces = get_potential_traces(grid, r, c, directions)
-                    for trace in traces:
-                        grid[r][c] = trace
-                        var reset = Set[Tuple[Int, Int]]()
-                        var visited = Set[Tuple[Int, Int]]()
-                        place_obvious(grid, directions, r, c, reset, visited)
-                        if detect_small_loop(grid, num_traces, directions, r, c) or check_if_any_zero():
+        while True:
+            var possible: Dict[Tuple[Int, Int], Set[String]] = {}
+            var dmg_count = 0
+            for r in range(len(grid)):
+                for c in range(len(grid[r])):
+                    if grid[r][c] == ".":
+                        print(r, c)
+                        dmg_count += 1
+                        var traces = get_potential_traces(grid, r, c, directions)
+                        for trace in traces:
+                            grid[r][c] = trace
+                            var reset = Set[Tuple[Int, Int]]()
+                            var visited = Set[Tuple[Int, Int]]()
+                            place_obvious(grid, directions, r, c, reset, visited)
+                            if detect_small_loop(grid, num_traces, directions, r, c) or check_if_any_zero():
+                                for t in reset:
+                                    grid[t[0]][t[1]] = "."
+                                grid[r][c] = "."
+                                continue
+                            if (r, c) not in possible:
+                                possible[(r, c)] = {}
+                            possible[(r, c)].add(trace)
                             for t in reset:
                                 grid[t[0]][t[1]] = "."
                             grid[r][c] = "."
-                            continue
-                        if (r, c) not in possible:
-                            possible[(r, c)] = {}
-                        possible[(r, c)].add(trace)
-                        for t in reset:
-                            grid[t[0]][t[1]] = "."
-                        grid[r][c] = "."
-        for t in possible:
-            if len(possible[t]) == 1:
-                grid[t[0]][t[1]] = List(possible[t])[0]
+            for t in possible:
+                if len(possible[t]) == 1:
+                    grid[t[0]][t[1]] = List(possible[t])[0]
+            while True:
+                var changes = 0
+                for r in range(len(grid)):
+                    for c in range(len(grid[r])):
+                        if grid[r][c] == ".":
+                            var traces = get_potential_traces(grid, r, c, directions)
+                            if len(traces) == 1:
+                                grid[r][c] = traces[0]
+                                changes += 1
+                if changes == 0:
+                    break
+            if dmg_count == 0: break
     get_guarantees()
-    while True:
-        var changes = 0
-        for r in range(len(grid)):
-            for c in range(len(grid[r])):
-                if grid[r][c] == ".":
-                    var traces = get_potential_traces(grid, r, c, directions)
-                    if len(traces) == 1:
-                        grid[r][c] = traces[0]
-                        changes += 1
-        if changes == 0:
-            break
-    get_guarantees()
-    while True:
-        var changes = 0
-        for r in range(len(grid)):
-            for c in range(len(grid[r])):
-                if grid[r][c] == ".":
-                    var traces = get_potential_traces(grid, r, c, directions)
-                    if len(traces) == 1:
-                        grid[r][c] = traces[0]
-                        changes += 1
-        if changes == 0:
-            break
     print(check(grid, num_traces))
     with open("./day9.output.txt", mode="w") as f:
         for row in grid:
